@@ -10,6 +10,7 @@ For apps that sign in through their own backend (BFF), such as Console and futur
 
 - `createSessionCsrf`: one session-bound CSRF token per page, fetched once, never mixed across sessions or accounts
 - `createSessionChannel`: a cross-tab "session changed" signal for sign-out and account switches
+- `watchSessionLiveness`: re-checks the session when the tab becomes visible, gains focus, and every 60 seconds while visible, and calls `onEnded` once when it has ended (rule SO-17); a failed check is not an answer
 - `getSafeReturnPath`, `getLoginUrl`, `redirectToLogin`: send the user to the backend's login route with a same-origin return path
 
 ```ts
