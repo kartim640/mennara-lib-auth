@@ -69,7 +69,22 @@ Run the repo's checks from its `CLAUDE.md`, exactly as CI does. Report failures 
 
 ## 10. Report and stop
 
-Use: **Result, Changes, Verification, Issues**. List the docs updated and the docs still to update. Set the notes' status to "ready for PR". Do **not** commit, push, merge, deploy or migrate unless the owner asks for that step. After merge: run `record-done`, then delete the notes file.
+Use the owner's report format below. Keep each point short; plain words, no jargon unless explained.
+
+```
+**<ID>: <status in a few words>**
+
+**What changed** - one short line per change (repo, PR)
+**Before** - how it worked before, in simple English
+**After** - how it works now, in simple English
+**Scenario** - one small story a person can follow (do X -> before: Y; now: Z)
+**Checks** - one short line per check, with the result
+**Open** - risks, gaps, things not verified (merged is not deployed)
+**Next steps** - what I will build next, by roadmap ID, and what it needs
+**Your decisions** - numbered short questions
+```
+
+Also list the docs updated and the docs still to update. Set the notes' status to "ready for PR". Do **not** commit, push, merge, deploy or migrate unless the owner asks for that step. After merge: run `record-done`, then delete the notes file.
 
 ## Notes template
 
