@@ -1,0 +1,78 @@
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { loadRememberedAccounts, otherRememberedAccounts, switchAppAccount, type BrowserAccountsResponse } from "../src"
+
+const state: BrowserAccountsResponse = {
+  selection_version: 3,
+  csrf_token: null,
+  current_account: {
+    public_account_id: "acct-a",
+    display_name: "Asha",
+    email_hint: "a***@example.com",
+    state: "authenticated",
+    current: true,
+  },
+  accounts: [
+    { public_account_id: "acct-a", display_name: "Asha", email_hint: "a***@example.com", state: "authenticated", current: true },
+    { public_account_id: "acct-b", display_name: "Bala", email_hint: "b***@example.com", state: "authenticated", current: false },
+    { public_account_id: "acct-c", display_name: null, email_hint: "c***@example.com", state: "sign_in_required", current: false },
+  ],
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ""
+})
+
+describe("otherRememberedAccounts", () => {
+  it("lists every account except the current one, for the profile menu", () => {
+    expect(otherRememberedAccounts(state)).toEqual([
+      { id: "acct-b", name: "Bala", email: "b***@example.com", signInRequired: false },
+      { id: "acct-c", name: null, email: "c***@example.com", signInRequired: true },
+    ])
+  })
+
+  it("lists nothing when the list is not loaded", () => {
+    expect(otherRememberedAccounts(null)).toEqual([])
+  })
+})
+
+describe("loadRememberedAccounts", () => {
+  it("reads Identity's list with the browser's Identity cookie", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(state), { status: 200 }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    await expect(loadRememberedAccounts({ identityUrl: "https://identity.example.test" })).resolves.toEqual(state)
+    const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit]
+    expect(url.toString()).toBe("https://identity.example.test/api/v1/auth/browser-accounts")
+    expect(init.credentials).toBe("include")
+    expect(init.cache).toBe("no-store")
+  })
+
+  it("rejects an error status and a malformed body", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 401 })))
+    await expect(loadRememberedAccounts({ identityUrl: "https://identity.example.test" })).rejects.toThrow("401")
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ accounts: "x" }), { status: 200 })))
+    await expect(loadRememberedAccounts({ identityUrl: "https://identity.example.test" })).rejects.toThrow("not valid")
+  })
+})
+
+describe("switchAppAccount", () => {
+  it("posts to the app's own switch route with the chosen account", () => {
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
+
+    switchAppAccount({ accountId: "acct-b", returnTo: "/files?x=1" })
+
+    const form = document.querySelector("form")
+    expect(form?.method).toBe("post")
+    expect(form?.getAttribute("action")).toBe("/api/auth/switch-account?account=acct-b&return_to=%2Ffiles%3Fx%3D1")
+    expect(submit).toHaveBeenCalledOnce()
+  })
+
+  it("refuses a switch route on another origin", () => {
+    expect(() => switchAppAccount({ accountId: "acct-b", action: "https://evil.example.test/switch" })).toThrow("origin")
+    expect(document.querySelector("form")).toBeNull()
+  })
+})
