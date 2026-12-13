@@ -6,6 +6,8 @@ export interface BrowserAccount {
   email_hint: string | null
   state: BrowserAccountState
   current: boolean
+  // ID-15: the account the app named by client_id uses. Sent only when asked.
+  app_current?: boolean
 }
 
 export interface BrowserAccountsResponse {
@@ -27,7 +29,8 @@ export function isBrowserAccount(value: unknown): value is BrowserAccount {
     (typeof value.display_name === "string" || value.display_name === null) &&
     (typeof value.email_hint === "string" || value.email_hint === null) &&
     (value.state === "authenticated" || value.state === "sign_in_required") &&
-    typeof value.current === "boolean"
+    typeof value.current === "boolean" &&
+    (value.app_current === undefined || typeof value.app_current === "boolean")
   )
 }
 
