@@ -16,6 +16,8 @@ export interface RememberedAccountOption {
 export interface LoadRememberedAccountsOptions {
   // Identity's public origin, e.g. https://identity.mennara.com.
   identityUrl: string
+  // The app's OAuth client ID: Identity then marks the account this app uses (ID-15).
+  clientId?: string
   signal?: AbortSignal
 }
 
@@ -28,6 +30,7 @@ export async function loadRememberedAccounts(
   options: LoadRememberedAccountsOptions,
 ): Promise<BrowserAccountsResponse> {
   const url = new URL(BROWSER_ACCOUNTS_PATH, options.identityUrl)
+  if (options.clientId) url.searchParams.set("client_id", options.clientId)
   const response = await fetch(url, {
     credentials: "include",
     cache: "no-store",
@@ -41,14 +44,17 @@ export async function loadRememberedAccounts(
 }
 
 /**
- * The remembered accounts other than the current one, shaped for the shared
- * profile menu. The current account is never listed.
+ * The remembered accounts other than the one this app uses, shaped for the
+ * shared profile menu. The app's account is never listed. It is the account
+ * Identity marks for the app (ID-15, loaded with clientId); when none is
+ * marked, the portal's current account.
  */
 export function otherRememberedAccounts(
   state: BrowserAccountsResponse | null | undefined,
 ): RememberedAccountOption[] {
   if (!state) return []
-  const currentId = state.current_account?.public_account_id ?? null
+  const appAccount = state.accounts.find((account) => account.app_current === true)
+  const currentId = (appAccount ?? state.current_account)?.public_account_id ?? null
   return state.accounts
     .filter((account) => account.public_account_id !== currentId)
     .map((account) => ({

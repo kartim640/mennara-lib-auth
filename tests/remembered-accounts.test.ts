@@ -33,6 +33,14 @@ describe("otherRememberedAccounts", () => {
     ])
   })
 
+  it("ID-15: hides the account Identity marks for this app, not the portal's", () => {
+    const forApp: BrowserAccountsResponse = {
+      ...state,
+      accounts: state.accounts.map((account) => ({ ...account, app_current: account.public_account_id === "acct-b" })),
+    }
+    expect(otherRememberedAccounts(forApp).map((option) => option.id)).toEqual(["acct-a", "acct-c"])
+  })
+
   it("lists nothing when the list is not loaded", () => {
     expect(otherRememberedAccounts(null)).toEqual([])
   })
@@ -48,6 +56,15 @@ describe("loadRememberedAccounts", () => {
     expect(url.toString()).toBe("https://identity.example.test/api/v1/auth/browser-accounts")
     expect(init.credentials).toBe("include")
     expect(init.cache).toBe("no-store")
+  })
+
+  it("ID-15: asks Identity to mark this app's account", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(state), { status: 200 }))
+    vi.stubGlobal("fetch", fetchMock)
+
+    await loadRememberedAccounts({ identityUrl: "https://identity.example.test", clientId: "mennara-space" })
+    const [url] = fetchMock.mock.calls[0] as [URL]
+    expect(url.toString()).toBe("https://identity.example.test/api/v1/auth/browser-accounts?client_id=mennara-space")
   })
 
   it("rejects an error status and a malformed body", async () => {
