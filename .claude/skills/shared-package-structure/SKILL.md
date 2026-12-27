@@ -6,7 +6,7 @@ description: Keep a shared frontend package (@mennara/http, @mennara/auth, @menn
 
 # shared-package-structure
 
-Source: `../../mennara-document/mennara-platform/docs/architecture/shared-packages.md` and `../../mennara-document/mennara-platform/docs/standards/frontend-coding.md` sections 1 and 4. The UI library has its own skill (`ui-library-standards`).
+Source: `../../mennara-document/mennara-platform/docs/common/architecture/shared-packages.md` and `../../mennara-document/mennara-platform/docs/common/standards/frontend-coding.md` sections 1 and 4. The UI library has its own skill (`ui-library-standards`).
 
 ## What each package owns
 

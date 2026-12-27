@@ -6,7 +6,7 @@ description: Rules for writing and changing TypeScript, JavaScript, React and CS
 
 # typescript-code-quality
 
-Source of truth: `../../mennara-document/mennara-platform/docs/standards/frontend-coding.md` (sections 3 to 11). This is the short form.
+Source of truth: `../../mennara-document/mennara-platform/docs/common/standards/frontend-coding.md` (sections 3 to 11). This is the short form.
 
 ## Naming
 
