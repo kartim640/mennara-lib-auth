@@ -17,13 +17,13 @@ If `../../.work/<ID>.md` exists, read it first and continue from its **Next step
 
 ## 2. Read the item cheaply
 
-Read only the item's row, not the whole roadmap:
+Read only the item's rows, not the whole roadmap. The file that holds them shows the owner: an app (`docs/apps/<app>/`) or platform-wide work (`docs/common/`):
 
 ```bash
-grep -n '| <ID> ' ../../mennara-document/mennara-platform/docs/delivery/roadmap.md
+grep -rn '| <ID> ' ../../mennara-document/mennara-platform/docs --include=roadmap.md
 ```
 
-Take: item text, **status**, "Needs", repo. Then find its capability row in `../../mennara-document/mennara-platform/docs/catalog/<app>.md` (`grep -n '<ID>' ../../mennara-document/mennara-platform/docs/catalog/*.md`) for the spec link and rule IDs.
+Take: item text, **status**, "Needs", repo. Then find its capability row in the app's `catalog.md` (`grep -rn '<ID>' ../../mennara-document/mennara-platform/docs --include=catalog.md --include=portals.md --include=quality.md`) for the spec link and rule IDs.
 
 ## 3. Gate (stop here if it fails)
 
@@ -60,7 +60,8 @@ Apply every skill in this repo's `.claude/skills/` (structure, code quality, UI 
 In the platform repo (a separate change from the code repo):
 - Behavior rules changed: `change-spec` (rule edit plus a change-log row). No progress notes in a spec.
 - Capability row: set **Built** and **Work** with `sync-catalog`.
-- Repo layout changed: refresh its page in `docs/overview/current-state/`.
+- Repo layout changed: refresh the app's `docs/apps/<app>/current-state.md` (shared libraries: `docs/common/shared-libraries/current-state.md`).
+- Settings or a link to another app changed: refresh the app's `config.md` and `integrations.md`.
 - Roadmap status and `done.md`: **only with evidence, after merge and CI** (`record-done`). Never mark Done before that.
 
 ## 9. Check

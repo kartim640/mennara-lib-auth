@@ -3,10 +3,10 @@
 `@mennara/auth`: shared auth plumbing for frontends (depends on `@mennara/http`).
 
 Platform docs (read the ones that apply before changing behavior; index: `../../mennara-document/mennara-platform/docs/INDEX.md`):
-- `../../mennara-document/mennara-platform/docs/standards/frontend-and-ux.md`
-- `../../mennara-document/mennara-platform/docs/standards/frontend-coding.md`
-- `../../mennara-document/mennara-platform/docs/architecture/shared-packages.md`
-- `../../mennara-document/mennara-platform/docs/overview/current-state/shared-packages.md`
+- `../../mennara-document/mennara-platform/docs/common/standards/frontend-and-ux.md`
+- `../../mennara-document/mennara-platform/docs/common/standards/frontend-coding.md`
+- `../../mennara-document/mennara-platform/docs/common/architecture/shared-packages.md`
+- `../../mennara-document/mennara-platform/docs/common/shared-libraries/current-state.md`
 
 ## Checks (same as CI)
 - `pnpm install --frozen-lockfile (pnpm@10.29.2)`
