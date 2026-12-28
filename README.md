@@ -12,6 +12,7 @@ For apps that sign in through their own backend (BFF), such as Console and futur
 - `createSessionChannel`: a cross-tab "session changed" signal for sign-out and account switches
 - `watchSessionLiveness`: re-checks the session when the tab becomes visible, gains focus, and every 60 seconds while visible, and calls `onEnded` once when it has ended (rule SO-17); a failed check is not an answer
 - `loadRememberedAccounts`, `otherRememberedAccounts`, `switchAppAccount`: public apps only (AS-14). Read Identity's remembered-account list (the app's origin must be in Identity's CORS list), map it to the profile menu's other accounts, and start the app's sign-in for the chosen account
+- `openManageAccounts`, `openChosenAccount`: public apps only (RA-23 to RA-25). Open Manage Accounts with a way back to the app, and, called before the app's session check, sign the app in as the account chosen there
 - `getSafeReturnPath`, `getLoginUrl`, `redirectToLogin`: send the user to the backend's login route with a same-origin return path
 
 ```ts

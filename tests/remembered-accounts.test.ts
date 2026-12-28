@@ -93,3 +93,68 @@ describe("switchAppAccount", () => {
     expect(document.querySelector("form")).toBeNull()
   })
 })
+
+describe("Manage Accounts opened from an app (RA-23 to RA-25)", () => {
+  // A fresh module is a fresh page: openChosenAccount remembers that this page is leaving.
+  async function loadPage(path: string) {
+    vi.resetModules()
+    window.history.replaceState(null, "", path)
+    document.body.innerHTML = ""
+    return import("../src")
+  }
+
+  async function openFromThisTab() {
+    const { openManageAccounts } = await loadPage("/")
+    const assign = vi.fn()
+    vi.stubGlobal("location", { origin: window.location.origin, assign })
+    openManageAccounts({ accountUrl: "https://account.example.test", clientId: "expense", returnTo: "/bills" })
+    vi.unstubAllGlobals()
+    return new URL(assign.mock.calls[0]?.[0] as string)
+  }
+
+  const submitted = () => vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
+
+  afterEach(() => {
+    window.sessionStorage.clear()
+    window.history.replaceState(null, "", "/")
+  })
+
+  it("sends the app's client and its own address", async () => {
+    const url = await openFromThisTab()
+    expect(url.origin + url.pathname).toBe("https://account.example.test/accounts")
+    expect(url.searchParams.get("client_id")).toBe("expense")
+    expect(url.searchParams.get("return_to")).toBe(`${window.location.origin}/bills`)
+  })
+
+  it("starts one sign-in for the chosen account and cleans the address", async () => {
+    const submit = submitted()
+    await openFromThisTab()
+    const { openChosenAccount } = await loadPage("/bills?tab=due&mennara_account=acct-b")
+
+    expect(openChosenAccount({ returnTo: "/" })).toBe(true)
+    expect(openChosenAccount({ returnTo: "/" })).toBe(true)
+
+    expect(submit).toHaveBeenCalledOnce()
+    expect(document.querySelector("form")?.getAttribute("action")).toBe(
+      "/api/auth/switch-account?account=acct-b&return_to=%2F",
+    )
+    expect(window.location.pathname + window.location.search).toBe("/bills?tab=due")
+  })
+
+  it("ignores a choice in a tab that did not open Manage Accounts", async () => {
+    const submit = submitted()
+    const { openChosenAccount } = await loadPage("/?mennara_account=acct-b")
+
+    expect(openChosenAccount()).toBe(false)
+    expect(submit).not.toHaveBeenCalled()
+    expect(window.location.search).toBe("")
+  })
+
+  it("forgets that it opened Manage Accounts once the person is back", async () => {
+    const submit = submitted()
+    await openFromThisTab()
+    expect((await loadPage("/")).openChosenAccount()).toBe(false)
+    expect((await loadPage("/?mennara_account=acct-b")).openChosenAccount()).toBe(false)
+    expect(submit).not.toHaveBeenCalled()
+  })
+})

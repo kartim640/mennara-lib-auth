@@ -25,7 +25,7 @@ for (const source of [rootSource, identitySource]) {
 assert.doesNotMatch(rootSource, /from\s+["'][^"']*identity/)
 assert.doesNotMatch(rootSource, /IdentityRequestError|createIdentityClient|x-mennara-selection-version/)
 
-for (const name of ["createSessionCsrf", "createSessionChannel", "getSafeReturnPath", "getLoginUrl", "redirectToLogin"]) {
+for (const name of ["createSessionCsrf", "createSessionChannel", "getSafeReturnPath", "getLoginUrl", "redirectToLogin", "openManageAccounts", "openChosenAccount"]) {
   assert.match(rootSource, new RegExp(`\\b${name}\\b`), `${name} must be exported from the root entry`)
 }
 for (const name of [
